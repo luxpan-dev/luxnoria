@@ -388,9 +388,11 @@ func _build_grand_mountain_staircase() -> void:
 		var sz := lerpf(6.5, 35.5, t)
 		var sy := IslandMath.get_base_height(0.0, sz)
 		_add_box_mesh(root, Vector3(0.0, sy + 0.04, sz), Vector3(6.6, 0.26, 1.32), mats["stone"], false)
-		# Low stone curb borders flanking the stairs
+		# Note: Continuous smooth stair ramp height is handled in IslandMath.get_ground_height() (zero jerky step-by-step snapping!)
+		# Low stone curb borders flanking the stairs + solid curb colliders
 		for side: float in [-1.0, 1.0]:
 			_add_box_mesh(root, Vector3(side * 3.65, sy + 0.34, sz), Vector3(0.58, 0.68, 1.36), mats["dark_stone"], true)
+			_add_box.call(side * 3.65, sz, 0.62, 1.38, 0.0, 1.25)
 		if i % 6 == 2:
 			for side: float in [-1.0, 1.0]:
 				_build_courtyard_lantern(root, Vector3(side * 3.85, sy + 0.62, sz))
@@ -450,6 +452,7 @@ func _build_forge_district() -> void:
 
 	for c_off in [Vector3(-4.5, 0.0, 6.5), Vector3(7.5, 0.0, 4.5), Vector3(-9.0, 0.0, 3.2)]:
 		_build_crystal_cluster(root, c_off)
+		_add_cyl.call(IslandMath.FORGE_POS + c_off, 0.72, 2.0)
 
 	_add_interact.call({
 		"id": "forge_furnace",
@@ -491,9 +494,12 @@ func _build_pasture_district() -> void:
 		for rail_y in [0.42, 0.84]:
 			var rail := _add_box_mesh(root, mid + Vector3(0.0, rail_y, 0.0), Vector3(0.08, 0.08, seg_l), mats["pier_wood"], false)
 			rail.rotation.y = yaw
+		var w_mid := IslandMath.PASTURE_POS + mid
+		_add_box.call(w_mid.x, w_mid.z, 0.30, seg_l + 0.12, yaw, 1.35)
 
 	var nest_p := Vector3(-4.0, 0.0, -7.5)
 	_add_cyl_mesh(root, nest_p + Vector3(0.0, 0.22, 0.0), 1.45, 1.65, 0.44, 12, mats["pier_wood"], true)
+	_add_cyl.call(IslandMath.PASTURE_POS + nest_p, 1.65, 1.4)
 	var egg := MeshInstance3D.new()
 	var em := SphereMesh.new()
 	em.radius = 0.45; em.height = 1.15; em.radial_segments = 14; em.rings = 8
@@ -554,6 +560,7 @@ func _build_harbor_town_and_pier() -> void:
 		for side: float in [-1.0, 1.0]:
 			_add_cyl_mesh(pier, Vector3(side * 2.85, IslandMath.PIER_Y - 1.6, pz), 0.20, 0.22, 4.2, 8, mats["wood"], true)
 			_add_cyl_mesh(pier, Vector3(side * 2.85, IslandMath.PIER_Y + 0.34, pz), 0.16, 0.18, 0.68, 8, mats["wood"], true)
+			_add_cyl.call(Vector3(side * 2.85, IslandMath.PIER_Y, pz), 0.24, 1.0)
 			if z_i == 2 or z_i == 5:
 				_build_courtyard_lantern(pier, Vector3(side * 2.85, IslandMath.PIER_Y, pz))
 
@@ -801,6 +808,7 @@ func _build_waterfall_arch_and_suspension_bridge() -> void:
 		for rz in [-1.38, 1.38]:
 			var para := _add_box_mesh(br, Vector3(bx, by + 0.88, rz), Vector3(1.55, 0.72, 0.26), mats["marble"], true)
 			para.rotation.z = tilt
+			_add_box.call(br_pos.x + bx, br_pos.z + rz, 1.56, 0.32, 0.0, 2.2)
 	for pier_x in [-3.8, 3.8]:
 		_add_box_mesh(br, Vector3(pier_x, -0.35, 0.0), Vector3(1.4, 1.8, 3.2), mats["dark_stone"], true)
 
@@ -836,6 +844,7 @@ func _build_harbor_shipyard_revival() -> void:
 	add_child(sy)
 
 	_shipyard_stages.clear()
+	_add_box.call(sy.position.x, sy.position.z, 4.1, 11.0, sy.rotation.y, 4.5)
 	# Stage 0 (Always visible): Timber dry-dock keel cradle
 	var st0 := Node3D.new(); sy.add_child(st0); _shipyard_stages.append(st0)
 	_add_box_mesh(st0, Vector3(0.0, 0.20, 0.0), Vector3(0.55, 0.40, 10.5), mats["wood"], true)
@@ -887,7 +896,7 @@ func _build_harbor_shipyard_revival() -> void:
 		holder.position = p
 		holder.visible = false
 		add_child(holder)
-		_build_courtyard_lantern(holder, Vector3.ZERO)
+		_build_courtyard_lantern(holder, Vector3.ZERO, false)
 		_revival_lanterns.append(holder)
 
 # ==============================================================================
@@ -941,6 +950,7 @@ func _build_coastal_life_props() -> void:
 		back.rotation.x = -0.16
 		for sx in [-0.78, 0.78]:
 			_add_box_mesh(bn, Vector3(sx, 0.24, 0.0), Vector3(0.10, 0.48, 0.52), mats["iron"], false)
+		_add_box.call(bp.x, bp.z, 2.0, 0.68, float(bspec[1]), 1.15)
 		_add_interact.call({
 			"id": "bench_view_" + str(bp.x) + "_" + str(bp.z),
 			"pos": bp,
@@ -982,6 +992,7 @@ func _build_coastal_life_props() -> void:
 		sn.position = sp
 		props.add_child(sn)
 		_add_cyl_mesh(sn, Vector3(0.0, 1.25, 0.0), 0.08, 0.10, 2.5, 6, mats["wood"], true)
+		_add_cyl.call(sp, 0.30, 2.5)
 		var arm1 := _add_box_mesh(sn, Vector3(0.32, 2.15, 0.0), Vector3(0.95, 0.22, 0.06), mats["pier_wood"], false)
 		arm1.rotation.y = 0.25
 		var arm2 := _add_box_mesh(sn, Vector3(-0.30, 1.80, 0.0), Vector3(0.88, 0.22, 0.06), mats["pier_wood"], false)
@@ -1380,23 +1391,33 @@ func _build_anime_building(
 	var door_h := minf(2.55, body_h * 0.76)
 	_add_box_mesh(b, Vector3(0.0, plinth_h + door_h * 0.5, d * 0.5 + 0.06), Vector3(1.88, door_h, 0.16), mats["wood"], false)
 	_add_box_mesh(b, Vector3(0.0, plinth_h + door_h + 0.12, d * 0.5 + 0.14), Vector3(2.35, 0.22, 0.34), mats["wood"], true)
-	# Porch support posts & pitched awning canopy
+	# Porch support posts & pitched awning canopy (with world-space colliders so hero never clips porch columns!)
 	for ps: float in [-1.0, 1.0]:
-		_add_box_mesh(b, Vector3(ps * 1.25, plinth_h + door_h * 0.52, d * 0.5 + 1.15), Vector3(0.18, door_h + 0.15, 0.18), mats["wood"], true)
+		var post_l := Vector3(ps * 1.25, plinth_h + door_h * 0.52, d * 0.5 + 1.15)
+		_add_box_mesh(b, post_l, Vector3(0.18, door_h + 0.15, 0.18), mats["wood"], true)
+		if _add_cyl.is_valid():
+			var pw := b.to_global(Vector3(post_l.x, 0.0, post_l.z))
+			_add_cyl.call(pw, 0.24, door_h + plinth_h)
 	var canopy := _add_box_mesh(b, Vector3(0.0, plinth_h + door_h + 0.28, d * 0.5 + 0.78), Vector3(3.1, 0.14, 1.65), roof_mat, true)
 	canopy.rotation.x = 0.26
-	# 3-step stone porch stairs
+	# 3-step stone porch stairs (register walkable decks so stepping onto front porch never sinks!)
 	for st_i in range(3):
 		var step_y := plinth_h * (1.0 - float(st_i + 1) / 3.2)
-		_add_box_mesh(b, Vector3(0.0, step_y * 0.5, d * 0.5 + 0.65 + float(st_i) * 0.42), Vector3(2.85, step_y + 0.08, 0.46), mats["marble"], true)
+		var st_l := Vector3(0.0, step_y * 0.5, d * 0.5 + 0.65 + float(st_i) * 0.42)
+		_add_box_mesh(b, st_l, Vector3(2.85, step_y + 0.08, 0.46), mats["marble"], true)
+		var sw := b.to_global(Vector3(0.0, 0.0, st_l.z))
+		IslandMath.register_deck(sw, 1.44, 0.26, b.global_rotation.y, b.global_position.y + step_y + 0.04)
 	# Iron bracket hanging lantern beside entrance
 	_add_box_mesh(b, Vector3(1.52, plinth_h + door_h - 0.15, d * 0.5 + 0.34), Vector3(0.06, 0.06, 0.55), mats["iron"], false)
 	_add_box_mesh(b, Vector3(1.52, plinth_h + door_h - 0.40, d * 0.5 + 0.56), Vector3(0.24, 0.34, 0.24), mats["lantern"], false)
 
-	# Flanking planter boxes with lush shrubs & blooms
+	# Flanking planter boxes with lush shrubs & blooms (with world-space colliders!)
 	for p_side: float in [-1.0, 1.0]:
 		var px := p_side * 1.95
 		_add_box_mesh(b, Vector3(px, 0.44, d * 0.5 + 0.68), Vector3(0.76, 0.56, 0.72), mats["stone"], true)
+		if _add_box.is_valid():
+			var plw := b.to_global(Vector3(px, 0.0, d * 0.5 + 0.68))
+			_add_box.call(plw.x, plw.z, 0.84, 0.80, b.global_rotation.y, 1.25)
 		var bush := MeshInstance3D.new()
 		var bm := SphereMesh.new()
 		bm.radius = 0.38; bm.height = 0.56; bm.radial_segments = 8; bm.rings = 5
@@ -1536,10 +1557,12 @@ func _attach_lantern_halo(parent_n: Node3D, pos: Vector3, halo_size: float) -> v
 	halo.visibility_range_end = 190.0
 	parent_n.add_child(halo)
 
-func _build_courtyard_lantern(parent_n: Node3D, pos: Vector3) -> void:
+func _build_courtyard_lantern(parent_n: Node3D, pos: Vector3, with_col: bool = true) -> void:
 	var n := Node3D.new()
 	n.position = pos
 	parent_n.add_child(n)
+	if with_col and _add_cyl.is_valid():
+		_add_cyl.call(n.global_position, 0.34, 3.0)
 	_add_cyl_mesh(n, Vector3(0.0, 0.25, 0.0), 0.24, 0.30, 0.50, 6, mats["dark_stone"], true)
 	_add_cyl_mesh(n, Vector3(0.0, 1.35, 0.0), 0.08, 0.11, 1.80, 6, mats["iron"], true)
 	_add_box_mesh(n, Vector3(0.0, 2.38, 0.0), Vector3(0.32, 0.42, 0.32), mats["lantern"], false)

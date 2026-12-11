@@ -431,8 +431,8 @@ func _update_spring_bone_influence(delta: float) -> void:
 		var r = _party_pool[current_hero_idx].get("root")
 		if r != null and is_instance_valid(r):
 			_collect_spring_sims(r, _spring_sims)
-	# Gentle silk sway on ground (0.48), calm when seated (0.20), extra poised while gliding or falling (0.14)
-	var target_inf := 0.14 if (is_flying or not _grounded) else (0.20 if is_sitting_bench else 0.48)
+	# Gentle silk sway on ground (0.48), calm when seated (0.20), extra poised while dashing, gliding or falling (0.14..0.16)
+	var target_inf := 0.14 if (is_flying or not _grounded) else (0.16 if _dash_timer > 0.0 else (0.20 if is_sitting_bench else 0.48))
 	for sim in _spring_sims:
 		if is_instance_valid(sim):
 			var sm := sim as SkeletonModifier3D
@@ -714,13 +714,23 @@ func trigger_dash() -> void:
 		return
 	stamina = maxf(0.0, stamina - 18.0)
 	_stamina_delay = 0.75
-	_dash_timer = 0.24
+	_dash_timer = 0.26
 	_dash_cd = 0.65
 	var inp := _get_move_input_world()
 	_dash_dir = inp if inp.length_squared() > 0.01 else Vector3(-sin(model_holder.rotation.y), 0.0, -cos(model_holder.rotation.y))
-	_fov_pulse = 4.0
+	_fov_pulse = 4.2
+	# Agile upright Wind-Step dash (Genshin-style sprint burst — NO head-first somersault Roll that flips skirts/hair!)
 	if _use_mocap and _grounded:
-		_play_mocap("Roll", 0.06, 1.35, true)
+		if _mocap_tree != null and is_instance_valid(_mocap_tree) and _mocap_tree.active:
+			_mocap_clip = "loco"
+			_loco_blend_pos = 1.0
+			_mocap_tree.set("parameters/state/transition_request", "loco")
+			_mocap_tree.set("parameters/gait/blend_position", 1.0)
+			_mocap_tree.set("parameters/gait_scale/scale", 1.42)
+		else:
+			_play_mocap("Sprint", 0.05, 1.42, true)
+	var spec: Dictionary = PARTY_PRESETS[current_hero_idx]
+	_spawn_swap_ring(spec["accent"] as Color)
 	if sound_fx != null:
 		sound_fx.play_dodge(false)
 
@@ -1015,7 +1025,7 @@ func exit_bench_sit() -> void:
 		return
 	is_sitting_bench = false
 	var fwd := Vector3(-sin(model_holder.rotation.y), 0.0, -cos(model_holder.rotation.y))
-	global_position += fwd * 0.52
+	global_position += fwd * 0.85
 	global_position.y = IslandMath.get_ground_height(global_position.x, global_position.z, global_position.y + 1.0)
 	if _use_mocap:
 		_play_mocap("Idle", 0.18, 1.0)
@@ -1062,7 +1072,9 @@ func _physics_process(delta: float) -> void:
 	var wants_walk := (not ui_locked) and (_walk_toggle or Input.is_key_pressed(KEY_CTRL))
 
 	var ground_y := IslandMath.get_ground_height(global_position.x, global_position.z, global_position.y)
-	_grounded = (not is_flying) and (global_position.y <= ground_y + 0.22) and (velocity.y <= 0.15)
+	# Floor-snap tolerance: 0.55m when already grounded (prevents false freefall stutter going downhill/downstairs!) vs 0.20m when landing from air
+	var snap_tol := 0.55 if _was_grounded else 0.20
+	_grounded = (not is_flying) and (global_position.y <= ground_y + snap_tol) and (velocity.y <= 0.15)
 	if _grounded:
 		_coyote_t = COYOTE_SEC
 	else:
@@ -1152,7 +1164,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VEL * 0.9
 			_jump_buf_t = 0.0
 			is_swimming = false
-	elif global_position.y <= new_gy + 0.06:
+	elif global_position.y <= new_gy + (0.55 if (_grounded and not is_flying) else 0.06):
 		global_position.y = lerpf(global_position.y, new_gy, minf(1.0, delta * 26.0))
 		velocity.y = 0.0
 		_soft_fall_active = false
@@ -1267,8 +1279,9 @@ func _physics_process(delta: float) -> void:
 				else:
 					_gaze_mod.target_yaw_rad = 0.0
 					_gaze_mod.target_pitch_rad = 0.0
-		# Subtle aerodynamic forward pitch while gliding (gentle & poised, never face-down)
-		model_holder.rotation.x = lerpf(model_holder.rotation.x, -0.14 if (is_flying and horiz_spd > 2.5) else 0.0, minf(1.0, delta * 7.0))
+		# Subtle aerodynamic forward pitch while gliding or wind-step dashing (poised, never face-down)
+		var target_pitch_x := -0.14 if (is_flying and horiz_spd > 2.5) else (-0.12 if _dash_timer > 0.0 else 0.0)
+		model_holder.rotation.x = lerpf(model_holder.rotation.x, target_pitch_x, minf(1.0, delta * 9.0))
 	else:
 		rig.update(delta, _elapsed, horiz_spd, not _grounded and not is_swimming, is_flying)
 	var lat_in := Input.get_axis("move_left", "move_right") if not ui_locked else 0.0
@@ -1279,7 +1292,11 @@ func _update_camera_follow(delta: float, horiz_spd: float, sprinting: bool) -> v
 		_cam_smooth_pos = global_position
 		_cam_inited = true
 	else:
-		_cam_smooth_pos = _cam_smooth_pos.lerp(global_position, minf(1.0, delta * 14.0))
+		var k_xz := minf(1.0, delta * 14.0)
+		var k_y := minf(1.0, delta * 9.5)
+		_cam_smooth_pos.x = lerpf(_cam_smooth_pos.x, global_position.x, k_xz)
+		_cam_smooth_pos.z = lerpf(_cam_smooth_pos.z, global_position.z, k_xz)
+		_cam_smooth_pos.y = lerpf(_cam_smooth_pos.y, global_position.y, k_y)
 
 	var shake_v := Vector3.ZERO
 	if _cam_shake > 0.001:

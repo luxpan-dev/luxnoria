@@ -601,13 +601,13 @@ func _grid_insert(grid: Dictionary, min_x: float, max_x: float, min_z: float, ma
 				grid[key] = arr
 
 func _register_cyl(pos: Vector3, radius: float, max_h: float) -> void:
-	var by := IslandMath.get_base_height(pos.x, pos.z)
+	var by := maxf(IslandMath.get_base_height(pos.x, pos.z), pos.y)
 	var idx := _cyl_colliders.size()
 	_cyl_colliders.append({"pos": pos, "r": radius, "bot_y": by - 2.5, "top_y": by + max_h})
 	_grid_insert(_cyl_grid, pos.x - radius, pos.x + radius, pos.z - radius, pos.z + radius, idx)
 
 func _register_box(x: float, z: float, w: float, d: float, rot_y: float, max_h: float) -> void:
-	var by := IslandMath.get_base_height(x, z)
+	var by := IslandMath.get_ground_height(x, z, 99.0)
 	var hw := w * 0.5
 	var hd := d * 0.5
 	var cr := cos(rot_y)

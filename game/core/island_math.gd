@@ -176,6 +176,13 @@ static func get_base_height(x: float, z: float) -> float:
 static func get_ground_height(x: float, z: float, current_y: float = 99.0) -> float:
 	var h := get_base_height(x, z)
 
+	# Smooth continuous invisible ramp hugging the nosing of the 24 Grand Mountain Staircase steps (zero jerky step-snaps & zero leg clipping!)
+	if absf(x) <= 3.35 and z >= 5.6 and z <= 36.8:
+		var edge_w := smoothstep_f(5.6, 6.8, z) * (1.0 - smoothstep_f(35.4, 36.8, z))
+		var stair_y := get_base_height(0.0, clampf(z - 0.50, 6.5, 35.5)) + 0.18
+		if current_y >= stair_y - 1.45:
+			h = maxf(h, lerpf(h, stair_y, edge_w))
+
 	# South Harbor Wooden Pier extending over turquoise water
 	if absf(x) <= 3.35 and z >= PIER_START_Z - 3.0 and z <= PIER_END_Z + 0.5:
 		if current_y >= PIER_Y - 0.85:
