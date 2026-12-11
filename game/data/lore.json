@@ -1,0 +1,162 @@
+{
+  "WORLD_META": {
+    "title": "光蚀之屿",
+    "englishTitle": "Luxnoria",
+    "protagonist": "凌云",
+    "campName": "折光白塔",
+    "tagline": "在白雾吞没所有记忆之前，展开折光风帆，重拾海岛失落的盛夏"
+  },
+  "COMPANIONS": [
+    {
+      "id": "xingli",
+      "name": "星璃",
+      "title": "折光白塔 · 守光学姐",
+      "avatar": "🔭",
+      "faction": "山顶观星台",
+      "relationTag": "冷静克制的守塔人 · 笔记本里的无名氏",
+      "desc": "每天黄昏都会准时给老灯塔与白塔星盘上发条的学姐。她嘴上总说“习惯了安静”，却在随身笔记本的扉页留着一个连自己都想不起是谁的名字。",
+      "assistSkillName": "【折光星幕 · 锚光庇护】",
+      "assistDesc": "展开澄澈棱镜光幕驱散近处海雾与蚀影侵蚀，为小队提供护盾与体力回复。",
+      "questIds": ["ch1_tide_awakening", "ch5_outer_isles"]
+    },
+    {
+      "id": "feiying",
+      "name": "绯樱",
+      "title": "西风帆坊 · 造船与风帆匠",
+      "avatar": "⛵",
+      "faction": "西坡风车工坊",
+      "relationTag": "嘴硬心软的机械少女 · 永不完工的白帆船",
+      "desc": "守着西坡巨型风车的天才工匠，亲手为你调校了折光风帆滑翔翼。她总喊着要造一艘穿出白雾之海的远航船，却总在即将完工前拆掉重做。",
+      "assistSkillName": "【炽铜烈风 · 破雾重击】",
+      "assistDesc": "以热风推进与炽铜重击震碎蚀影结晶外壳，并在空战与滑翔中提供上升热气流。",
+      "questIds": ["ch2_westwind_sail", "ch4_summer_melody"]
+    },
+    {
+      "id": "cangheng",
+      "name": "苍衡",
+      "title": "雾海海岸 · 旧日观测者",
+      "avatar": "🧭",
+      "faction": "东南灯塔断崖",
+      "relationTag": "毒舌疏离的清醒者 · 知晓孤岛真相之人",
+      "desc": "常年独自在海崖记录潮汐与海雾涨落的神秘旅人。他是全岛唯一记得十年前“光蚀”真相的人，一直在冷眼观察失忆的你是否敢面对真实。",
+      "assistSkillName": "【瞬影星轨 · 破晓雷弧】",
+      "assistDesc": "点亮隐藏在海雾中的记忆星轨，并以极速雷光斩切入蚀影核心。",
+      "questIds": ["ch5_outer_isles", "ch6_dawn_voyage"]
+    },
+    {
+      "id": "yunrong",
+      "name": "云绒",
+      "title": "风铃草坡 · 栖光白狐",
+      "avatar": "🦊",
+      "faction": "东谷栖光牧场",
+      "relationTag": "海岛回声生灵 · 记忆气味的追寻者",
+      "desc": "栖息在东谷花海的蓬松白狐，对遗留在白雾里的旧物回声极其敏感，总喜欢一路小跑着带你找到藏在礁石与栈桥下的记忆碎片。",
+      "assistSkillName": "【海风嗅踪 · 折光尾羽】",
+      "assistDesc": "感应附近被海雾掩埋的旧物回声，并在探索时自动拾取散落的光尘结晶。",
+      "questIds": ["ch3_meadow_echo"]
+    },
+    {
+      "id": "baize",
+      "name": "白泽先生",
+      "title": "晴风港 · 旧港长与钟表匠",
+      "avatar": "⚓",
+      "faction": "南湾晴风海港",
+      "relationTag": "海港守望者 · 修理记忆怀表的老人",
+      "desc": "守在晴风港海风茶馆旁的老船匠，记不清自己在这里等了多少个夏天，却仍细心擦拭着港口每一盏防雾灯，等待漂流归来的人。",
+      "assistSkillName": "【晴风灯火 · 归港修复】",
+      "assistDesc": "每找回一件海港遗物，老先生便能重修一处码头灯火与归人居所。",
+      "questIds": ["ch1_tide_awakening", "ch2_westwind_sail"]
+    },
+    {
+      "id": "qingya",
+      "name": "青芽",
+      "title": "风铃草坡 · 牧场记录员",
+      "avatar": "🌿",
+      "faction": "东谷栖光牧场",
+      "relationTag": "温柔的生态画师 · 绘本手记作者",
+      "desc": "背着画板走遍风铃草坡的少女，为了防止白雾抹去大家的回忆，她每天把海岛上的马群、梅花鹿与晴空云朵画进水彩绘本里。",
+      "assistSkillName": "【海盐绘本 · 羁绊记事】",
+      "assistDesc": "将拾得的遗物与风景收录进海岛绘本，提升小队共鸣与滑翔耐力上限。",
+      "questIds": ["ch3_meadow_echo", "ch4_summer_melody"]
+    }
+  ],
+  "REALMS": [
+    {
+      "major": "微光初醒",
+      "minor": "海风回声",
+      "reqExp": 115,
+      "hpBonus": 1500,
+      "mpBonus": 240,
+      "atkBonus": 310,
+      "forceDesc": "指尖萦绕淡青折光微尘",
+      "desc": "在南湾晴风港醒来，第一次听见沉睡在海雾遗物中的温柔回声。"
+    },
+    {
+      "major": "折光共鸣",
+      "minor": "棱镜和弦",
+      "reqExp": 1800,
+      "hpBonus": 5200,
+      "mpBonus": 610,
+      "atkBonus": 920,
+      "forceDesc": "折光棱镜环绕肩侧流转",
+      "desc": "与星璃、绯樱的记忆产生共振，能够挥动折光风刃切开浓雾。"
+    },
+    {
+      "major": "御风逐雾",
+      "minor": "白帆振翼",
+      "reqExp": 5400,
+      "hpBonus": 10800,
+      "mpBonus": 1120,
+      "atkBonus": 1820,
+      "forceDesc": "澄澈海青折光风帆完全展开",
+      "desc": "乘着锚光灯塔与山崖上升气流，自由滑翔跨越碧海与三座外岛。"
+    },
+    {
+      "major": "黎明锚光",
+      "minor": "盛夏重逢",
+      "reqExp": 12000,
+      "hpBonus": 18500,
+      "mpBonus": 1800,
+      "atkBonus": 3100,
+      "forceDesc": "步履生光 · 记忆星轨彻夜长明",
+      "desc": "直面十年前的自己，决定让白塔守护温柔盛夏，或点亮驶向明天的晨光。"
+    }
+  ],
+  "TECHNIQUES": [
+    {
+      "id": "tech_prism_slash",
+      "key": "1",
+      "name": "海风折光 · 弧月轻斩",
+      "element": "海风",
+      "desc": "挥出澄澈海青折光剑弧，切开贴地海雾并击退近身蚀影。"
+    },
+    {
+      "id": "tech_starlight_veil",
+      "key": "2",
+      "name": "星璃棱镜 · 澄空光雨",
+      "element": "锚光",
+      "desc": "与星璃共鸣折射斜阳光束，净化一片区域内的白雾侵蚀并削弱敌阵。"
+    },
+    {
+      "id": "tech_westwind_burst",
+      "key": "3",
+      "name": "西风炽铜 · 帆焰破阵",
+      "element": "热风",
+      "desc": "借绯樱工坊的炽铜风压自空中坠落重击，震碎蚀影结晶甲壳。"
+    },
+    {
+      "id": "tech_meadow_breeze",
+      "key": "4",
+      "name": "风铃草语 · 晴海愈风",
+      "element": "回声",
+      "desc": "唤起东谷花海的夏日回声，展开柔光风环恢复小队生命与滑翔体力。"
+    },
+    {
+      "id": "tech_dawn_horizon",
+      "key": "5",
+      "name": "光蚀彼岸 · 黎明星轨",
+      "element": "共鸣",
+      "desc": "四人小队全员共鸣，展开漫天星轨与折光白翼，驱散海雾照亮孤岛天际。"
+    }
+  ]
+}

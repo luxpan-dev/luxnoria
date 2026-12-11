@@ -1,0 +1,40 @@
+# ── Godot 4 缓存（可再生，勿入库）──────────────────────────
+# 含 imported/、uid_cache.bin、global_script_class_cache.cfg
+.godot/
+game/.godot/
+
+# ── macOS ────────────────────────────────────────────────
+.DS_Store
+
+# ── 引擎二进制（337MB，按版本单独下载，不入库）──────────────
+# 恢复方式：下载 Godot 4.7.2 (macOS universal) 解压到 tools/Godot.app
+tools/
+
+# ── 原始美术资源（约 1.1GB：58 个 VRM + GLB + 无损 PNG）──────
+# 未纳入版本库。后续如需完整克隆，改用 Git LFS 追踪 *.vrm / *.glb / *.png
+# 并把本段注释掉。
+public/models/
+game/assets/models/
+game/assets/characters/*.vrm
+
+# ── 本地工作流配置 ─────────────────────────────────────────
+.optimus/
+
+# ── QA 截图与含本机路径的巡检产物（可由 AutoQA 重新生成）──────
+qa/qa_annotated_sheet.jpg
+qa/screenshots/*.jpg
+qa/screenshots/*.jpg.import
+qa/screenshots/qa_run.log
+qa/screenshots/telemetry.json
+qa/model_gallery/*.jpg
+qa/model_gallery/*.jpg.import
+qa/model_gallery/*_report.json
+
+# ── 视觉回归基线（机器专属：不同 GPU/驱动渲染有差异，各机用 --baseline 重录）──
+# seed.txt 入库（记录参考种子）；slot PNG 不入库
+qa/baseline/*.png
+qa/baseline/*.png.import
+
+# ── 导出产物 ──────────────────────────────────────────────
+export/
+*.pck

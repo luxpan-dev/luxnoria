@@ -1,0 +1,7 @@
+#!/bin/bash
+ROOT_DIR="$(cd "$(dirname "$0")/../../../.." && pwd)"
+GODOT_BIN="$ROOT_DIR/tools/Godot.app/Contents/MacOS/Godot"
+if [ ! -x "$GODOT_BIN" ]; then
+  GODOT_BIN="/Applications/Godot.app/Contents/MacOS/Godot"
+fi
+exec "$GODOT_BIN" --path "$ROOT_DIR/game" res://world/levels/model_viewer.tscn
